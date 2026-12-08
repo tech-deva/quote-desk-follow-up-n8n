@@ -1,0 +1,1024 @@
+{
+  "name": "Quote Desk | Follow-up queue and call booking",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Quote follow-up desk",
+        "formDescription": "Orbit Studio has received a website redesign quote. Choose where to start the clock. Each run creates a separate demo quote.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Quote timing",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Already unanswered for 49 hours"
+                  },
+                  {
+                    "option": "New quote · 2-minute demo"
+                  },
+                  {
+                    "option": "New quote · 48-hour policy"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "buttonLabel": "Open quote",
+          "customCss": ":root { --color-background: #edf4f1; --color-card-bg: #ffffff; --color-card-border: #cedfd8; --color-header: #133b32; --color-label: #264d41; --color-input-text: #244239; --color-submit-btn-bg: #10664f; --color-focus-border: #168a68; --color-link: #10664f; --font-size-header: 24px; --font-size-paragraph: 15px; --border-radius-card: 16px; }"
+        }
+      },
+      "id": "be63e918-d802-4e1a-8f0c-ce9b9d827545",
+      "name": "Open quote demo",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -336,
+        272
+      ],
+      "webhookId": "04a1bb47-b4dc-409e-b978-b5027acdee0f"
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "quote_followup_demo_v1",
+        "columns": {
+          "column": [
+            {
+              "name": "quote_ref"
+            },
+            {
+              "name": "customer"
+            },
+            {
+              "name": "project"
+            },
+            {
+              "name": "sent_at",
+              "type": "date"
+            },
+            {
+              "name": "due_at",
+              "type": "date"
+            },
+            {
+              "name": "queued_at",
+              "type": "date"
+            },
+            {
+              "name": "queue_status"
+            },
+            {
+              "name": "sequence_open",
+              "type": "boolean"
+            },
+            {
+              "name": "draft"
+            },
+            {
+              "name": "stop_reason"
+            },
+            {
+              "name": "stopped_at",
+              "type": "date"
+            },
+            {
+              "name": "booking_start",
+              "type": "date"
+            },
+            {
+              "name": "booking_ref"
+            },
+            {
+              "name": "reply_text"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "b612d252-8316-4a0c-b0b1-983a827810bd",
+      "name": "Open quote ledger",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -112,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const mode=$('Open quote demo').first().json['Quote timing'];\n const modes=['Already unanswered for 49 hours','New quote · 2-minute demo','New quote · 48-hour policy'];\n if(!modes.includes(mode))throw Error('Choose a quote timing option.');\n const now=Date.now(),hour=3600000,sent=mode===modes[0]?now-49*hour:now,due=sent+(mode===modes[1]?120000:48*hour);\n const pending=due<=now;\n return [{json:{quote_ref:'Q-'+$execution.id,customer:'Maya Rao · Orbit Studio',project:'Website redesign',sent_at:new Date(sent).toISOString(),due_at:new Date(due).toISOString(),queued_at:pending?new Date(now).toISOString():null,queue_status:pending?'Pending':'Watching',sequence_open:true,draft:'Hi Maya,\\n\\nHave you had a chance to review the website redesign quote? If the scope looks right, we can use a 20-minute call to agree on the first milestone. If anything needs adjusting, reply here and I’ll revise it.\\n\\nBest,\\nNaveen'}}];"
+      },
+      "id": "e7560219-5371-408e-bd6c-d85cd6f0cd37",
+      "name": "Set follow-up deadline",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "quote_followup_demo_v1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "quote_ref": "={{ $json.quote_ref }}",
+            "customer": "={{ $json.customer }}",
+            "project": "={{ $json.project }}",
+            "sent_at": "={{ $json.sent_at }}",
+            "due_at": "={{ $json.due_at }}",
+            "queued_at": "={{ $json.queued_at }}",
+            "queue_status": "={{ $json.queue_status }}",
+            "sequence_open": "={{ $json.sequence_open }}",
+            "draft": "={{ $json.draft }}"
+          },
+          "schema": [
+            {
+              "id": "quote_ref",
+              "displayName": "quote_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer",
+              "displayName": "customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project",
+              "displayName": "project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sent_at",
+              "displayName": "sent_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due_at",
+              "displayName": "due_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "queued_at",
+              "displayName": "queued_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "queue_status",
+              "displayName": "queue_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sequence_open",
+              "displayName": "sequence_open",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft",
+              "displayName": "draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c7666335-bddf-47c4-bcef-80f95267ae29",
+      "name": "Save quote and follow-up",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Next step",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Book a call"
+                  },
+                  {
+                    "option": "Reply to the quote"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Website redesign quote",
+          "formDescription": "={{ 'Orbit Studio  ·  ' + $('Save quote and follow-up').first().json.quote_ref + '\\nFollow-up status: ' + $('Save quote and follow-up').first().json.queue_status + '\\nDue: ' + $('Save quote and follow-up').first().json.due_at + '\\n\\nFollow-up draft\\n' + $('Save quote and follow-up').first().json.draft }}",
+          "buttonLabel": "Continue",
+          "customCss": ":root { --color-background: #edf4f1; --color-card-bg: #ffffff; --color-card-border: #cedfd8; --color-header: #133b32; --color-label: #264d41; --color-input-text: #244239; --color-submit-btn-bg: #10664f; --color-focus-border: #168a68; --color-link: #10664f; --font-size-header: 24px; --font-size-paragraph: 15px; --border-radius-card: 16px; }"
+        }
+      },
+      "id": "b3d35247-da37-40ea-a2fb-85b986a81a18",
+      "name": "Customer response",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        272
+      ],
+      "webhookId": "2312d793-a54d-4960-a470-2cc4923271ff"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json['Next step'] === 'Book a call' }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "bd7ed54f-7430-4624-addd-5a2edb443a51",
+      "name": "Booking selected?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        800,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tomorrow=new Date(Date.now()+86400000);\n const start=Date.UTC(tomorrow.getUTCFullYear(),tomorrow.getUTCMonth(),tomorrow.getUTCDate(),4,30);\n const slots=[start,start+4*3600000].map((ms,i)=>({label:new Date(ms).toISOString().slice(0,10)+' · '+(i?'14:00':'10:00')+' IST',start:new Date(ms).toISOString()}));\n return [{json:{slots}}];"
+      },
+      "id": "59c40427-a8ce-469f-b509-00471dd2f7f4",
+      "name": "Offer two call times",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Call time",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "={{ $('Offer two call times').first().json.slots[0].label }}"
+                  },
+                  {
+                    "option": "={{ $('Offer two call times').first().json.slots[1].label }}"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Choose a 20-minute call",
+          "formDescription": "This booking is saved with your demo quote. Times use India Standard Time (UTC+05:30).",
+          "buttonLabel": "Confirm booking",
+          "customCss": ":root { --color-background: #edf4f1; --color-card-bg: #ffffff; --color-card-border: #cedfd8; --color-header: #133b32; --color-label: #264d41; --color-input-text: #244239; --color-submit-btn-bg: #10664f; --color-focus-border: #168a68; --color-link: #10664f; --font-size-header: 24px; --font-size-paragraph: 15px; --border-radius-card: 16px; }"
+        }
+      },
+      "id": "d1bb5904-f091-4372-8c89-d9ba76f36e96",
+      "name": "Book a demo call",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        1264,
+        176
+      ],
+      "webhookId": "f68a1a05-95bc-42a3-b76f-bb5c5b4666ac"
+    },
+    {
+      "parameters": {
+        "jsCode": "const selected=$('Offer two call times').first().json.slots.find(s=>s.label===$input.first().json['Call time']);\n if(!selected||Date.parse(selected.start)<=Date.now())throw Error('This demo slot expired. Open a new demo to choose a future time.');\n const ref=$('Save quote and follow-up').first().json.quote_ref;\n return [{json:{booking_start:selected.start,booking_ref:'CALL-'+ref,stop_reason:'Call booked',reply_text:null}}];"
+      },
+      "id": "fee42a56-c758-44b1-abe7-2977373ce1df",
+      "name": "Validate booking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your reply",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Reply to Naveen",
+          "formDescription": "Your reply will be recorded on the quote and will stop its follow-up.",
+          "buttonLabel": "Save reply",
+          "customCss": ":root { --color-background: #edf4f1; --color-card-bg: #ffffff; --color-card-border: #cedfd8; --color-header: #133b32; --color-label: #264d41; --color-input-text: #244239; --color-submit-btn-bg: #10664f; --color-focus-border: #168a68; --color-link: #10664f; --font-size-header: 24px; --font-size-paragraph: 15px; --border-radius-card: 16px; }"
+        }
+      },
+      "id": "f60cef31-4ce4-4695-924e-0b969e127159",
+      "name": "Reply to the quote",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        1248,
+        464
+      ],
+      "webhookId": "8c11dc29-ca3e-4cf0-aef8-786b354247fb"
+    },
+    {
+      "parameters": {
+        "jsCode": "const msg=String($input.first().json['Your reply']??'').trim();\n if(!msg||msg.length>12000)throw Error('Enter a reply between 1 and 12,000 characters.');\n return [{json:{booking_start:null,booking_ref:null,stop_reason:'Customer replied',reply_text:msg}}];"
+      },
+      "id": "44abbbce-4590-4d0e-8c38-ad511b7a4f37",
+      "name": "Capture customer reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "quote_followup_demo_v1"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "quote_ref",
+              "keyValue": "={{ $('Save quote and follow-up').first().json.quote_ref }}"
+            },
+            {
+              "keyName": "sequence_open",
+              "condition": "isTrue"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "queue_status": "Canceled",
+            "sequence_open": false,
+            "stop_reason": "={{ $json.stop_reason }}",
+            "stopped_at": "={{ $now.toISO() }}",
+            "booking_start": "={{ $json.booking_start }}",
+            "booking_ref": "={{ $json.booking_ref }}",
+            "reply_text": "={{ $json.reply_text }}"
+          },
+          "schema": [
+            {
+              "id": "queue_status",
+              "displayName": "queue_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sequence_open",
+              "displayName": "sequence_open",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stop_reason",
+              "displayName": "stop_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stopped_at",
+              "displayName": "stopped_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booking_start",
+              "displayName": "booking_start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booking_ref",
+              "displayName": "booking_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reply_text",
+              "displayName": "reply_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e65a356d-4f28-4d44-b6e2-094e8a3c22c6",
+      "name": "Cancel matching follow-up",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        288
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "quote_followup_demo_v1"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "quote_ref",
+              "keyValue": "={{ $('Save quote and follow-up').first().json.quote_ref }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "fdc610e8-0022-4060-b4ad-d05e450a4d0a",
+      "name": "Read final queue row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1952,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const q=$input.first().json;\n if(q.sequence_open!==false||q.queue_status!=='Canceled'||!q.stopped_at)throw Error('Could not verify the saved cancellation.');\n const booked=q.stop_reason==='Call booked';\n const before=q.queued_at?'Pending → Canceled':'Watching → Canceled before queueing';\n const lines=[`${q.quote_ref}  ·  ${q.project}`,`Follow-up: ${before}`,`Reason: ${q.stop_reason}`];\n if(booked){const from=new Date(q.booking_start),until=new Date(+from+20*60000);\n const ist=d=>new Date(+d+330*60000).toISOString().slice(0,16).replace('T',' ');\n lines.push(`Booking: ${q.booking_ref}`,`Call: ${ist(from)}–${ist(until).slice(-5)} IST`);}\n else lines.push('Your reply is saved on the quote.');\n lines.push('The next queue check will skip this quote.');\n return [{json:{title:booked?'Call booked. Follow-up canceled.':'Reply received. Follow-up canceled.',summary:lines.join('\\n')}}];"
+      },
+      "id": "e4fba6cd-f0a5-4d9e-b248-f33b1ab83521",
+      "name": "Build cancellation receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2192,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $('Build cancellation receipt').first().json.title }}",
+        "completionMessage": "={{ $('Build cancellation receipt').first().json.summary }}",
+        "options": {
+          "formTitle": "Quote follow-up desk",
+          "customCss": ":root { --color-background: #edf4f1; --color-card-bg: #ffffff; --color-card-border: #cedfd8; --color-header: #133b32; --color-label: #264d41; --color-input-text: #244239; --color-submit-btn-bg: #10664f; --color-focus-border: #168a68; --color-link: #10664f; --font-size-header: 24px; --font-size-paragraph: 15px; --border-radius-card: 16px; }"
+        }
+      },
+      "id": "4fab4989-95c9-4b9c-a490-4e1b52ac060a",
+      "name": "Show confirmed outcome",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        2416,
+        288
+      ],
+      "webhookId": "d8cef894-f528-4a92-b050-ffc67026330b"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "448f062f-8241-42ed-8568-1d36adb77e7e",
+      "name": "Check every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "quote_followup_demo_v1",
+        "columns": {
+          "column": [
+            {
+              "name": "quote_ref"
+            },
+            {
+              "name": "customer"
+            },
+            {
+              "name": "project"
+            },
+            {
+              "name": "sent_at",
+              "type": "date"
+            },
+            {
+              "name": "due_at",
+              "type": "date"
+            },
+            {
+              "name": "queued_at",
+              "type": "date"
+            },
+            {
+              "name": "queue_status"
+            },
+            {
+              "name": "sequence_open",
+              "type": "boolean"
+            },
+            {
+              "name": "draft"
+            },
+            {
+              "name": "stop_reason"
+            },
+            {
+              "name": "stopped_at",
+              "type": "date"
+            },
+            {
+              "name": "booking_start",
+              "type": "date"
+            },
+            {
+              "name": "booking_ref"
+            },
+            {
+              "name": "reply_text"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "efd6856d-9bbe-43fb-bc7c-e16e8da041d1",
+      "name": "Open ledger for queue check",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -112,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "quote_followup_demo_v1"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "queue_status",
+              "keyValue": "Watching"
+            },
+            {
+              "keyName": "sequence_open",
+              "condition": "isTrue"
+            },
+            {
+              "keyName": "due_at",
+              "condition": "lte",
+              "keyValue": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "queue_status": "Pending",
+            "queued_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "queued_at",
+              "displayName": "queued_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "queue_status",
+              "displayName": "queue_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0ddc91cf-48b8-4b1c-ad31-66f662c1b63c",
+      "name": "Queue unanswered quotes",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Quote follow-up & booking\nStart **Open quote demo** with **Execute Workflow** and its Test URL. Choose **Already unanswered for 49 hours**. While the customer page is open, show the **Pending** row in the project’s Data Tables → `quote_followup_demo_v1`.\n\nChoose **Book a call**, pick a time and confirm. Refresh the table. The same quote now shows **Canceled**, the booking reference and the start time. Run again and choose **Reply to the quote** to show the other stop condition.",
+        "height": 228,
+        "width": 870,
+        "color": 5
+      },
+      "id": "824976f0-43d4-4dae-8326-ce25fd0dd4fb",
+      "name": "Present the demo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Demonstrate the clock\nPublish the workflow to enable its minute timer. Open the Production URL and choose **New quote · 2-minute demo**. Leave the customer page open. The row begins as **Watching**. Refresh the table after the deadline and the next minute check to see **Pending**. A booking or reply before the deadline also closes the sequence.\n\nA new 48-hour quote uses the same queue check with the full delay. The table retains each draft. This demo queues follow-ups for review.",
+        "height": 225,
+        "width": 710,
+        "color": 4
+      },
+      "id": "75def3bd-3d44-4d7b-a2a0-966494b550da",
+      "name": "Queue timing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Demo booking desk\nCall times are quote-specific demo slots in IST. Each confirmed selection creates a booking reference on the quote. The demo uses its own booking and reply forms. External calendars, mailbox sync and email delivery require separate integrations.",
+        "height": 185,
+        "width": 640,
+        "color": 6
+      },
+      "id": "5f5b14c1-c708-4fb7-8c21-7f577a01c57c",
+      "name": "Booking scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        -96
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Open quote demo": {
+      "main": [
+        [
+          {
+            "node": "Open quote ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open quote ledger": {
+      "main": [
+        [
+          {
+            "node": "Set follow-up deadline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set follow-up deadline": {
+      "main": [
+        [
+          {
+            "node": "Save quote and follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save quote and follow-up": {
+      "main": [
+        [
+          {
+            "node": "Customer response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer response": {
+      "main": [
+        [
+          {
+            "node": "Booking selected?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking selected?": {
+      "main": [
+        [
+          {
+            "node": "Offer two call times",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to the quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offer two call times": {
+      "main": [
+        [
+          {
+            "node": "Book a demo call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book a demo call": {
+      "main": [
+        [
+          {
+            "node": "Validate booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to the quote": {
+      "main": [
+        [
+          {
+            "node": "Capture customer reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate booking": {
+      "main": [
+        [
+          {
+            "node": "Cancel matching follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capture customer reply": {
+      "main": [
+        [
+          {
+            "node": "Cancel matching follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel matching follow-up": {
+      "main": [
+        [
+          {
+            "node": "Read final queue row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read final queue row": {
+      "main": [
+        [
+          {
+            "node": "Build cancellation receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build cancellation receipt": {
+      "main": [
+        [
+          {
+            "node": "Show confirmed outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check every minute": {
+      "main": [
+        [
+          {
+            "node": "Open ledger for queue check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open ledger for queue check": {
+      "main": [
+        [
+          {
+            "node": "Queue unanswered quotes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3fabce1a-d967-4635-ac05-1599c6d6d0b3",
+  "meta": {
+    "instanceId": "5293de09717191e50b2e307771f6795f90c64e42e716997123e2d8bd554699cf"
+  },
+  "nodeGroups": [],
+  "id": "6udVUvibzrxKXDKH",
+  "tags": []
+}
